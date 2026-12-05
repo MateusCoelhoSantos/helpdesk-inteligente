@@ -14,6 +14,7 @@ use App\Services\AI\Providers\RuleBasedAIProvider;
 use InvalidArgumentException;
 use App\Services\AI\Providers\OpenAIProvider;
 use App\Services\AI\Providers\OllamaProvider;
+use Illuminate\Auth\Notifications\ResetPassword;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -56,6 +57,17 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useBootstrap();
+
+        // O link do e-mail aponta para a tela de redefinição do front React.
+        ResetPassword::createUrlUsing(
+            fn ($user, string $token) => rtrim(
+                config('app.frontend_url'),
+                '/'
+            ) . '/redefinir-senha?' . http_build_query([
+                'token' => $token,
+                'email' => $user->getEmailForPasswordReset(),
+            ])
+        );
 
         Gate::policy(
             Ticket::class,

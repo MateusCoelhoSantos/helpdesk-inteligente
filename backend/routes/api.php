@@ -10,14 +10,22 @@ use App\Http\Controllers\Api\CommentController;
 use App\Http\Controllers\Api\AttachmentController;
 use App\Http\Controllers\Api\HistoryController;
 use App\Http\Controllers\Api\AIController;
+use App\Http\Controllers\Api\ProfileController;
 
 
 Route::prefix('v1')->group(function () {
 
-    Route::post('/login', [
-        AuthController::class,
-        'login'
-    ]);
+    Route::middleware('throttle:10,1')->group(function () {
+
+        Route::post('/login', [AuthController::class, 'login']);
+
+        Route::post('/register', [AuthController::class, 'register']);
+
+        Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+
+        Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+
+    });
 
     Route::middleware('auth:sanctum')->group(function () {
 
@@ -41,6 +49,10 @@ Route::prefix('v1')->group(function () {
                 $request->user()
             );
         });
+
+        Route::put('/profile', [ProfileController::class, 'update']);
+
+        Route::put('/profile/password', [ProfileController::class, 'updatePassword']);
 
         Route::post('/logout', [
             AuthController::class,

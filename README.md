@@ -118,6 +118,26 @@ Registra:
 
 ## API REST
 
+### Conta e autenticação
+```http
+POST /api/v1/register
+POST /api/v1/login
+POST /api/v1/logout
+POST /api/v1/forgot-password
+POST /api/v1/reset-password
+PUT  /api/v1/profile
+PUT  /api/v1/profile/password
+```
+
+Cadastro, login, esqueci a senha e redefinição são limitados a 10 requisições por minuto. O cadastro sempre cria o perfil `user`. O e-mail de redefinição leva ao front (`FRONTEND_URL` no `.env`, rota `/redefinir-senha`).
+
+### Dashboard
+```http
+GET /api/v1/dashboard?days=14
+```
+
+Contagens por status, prioridade e categoria, chamados abertos e resolvidos por dia (7, 14, 30 ou 90 dias), tempo médio de resolução e percentual resolvido dentro do SLA de 4 horas.
+
 ### Tickets
 ```http
 GET    /api/v1/tickets
