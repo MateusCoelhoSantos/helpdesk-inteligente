@@ -53,7 +53,5 @@ class TicketSummaryPrompt
             Comentários:
             {$comments}
             PROMPT;
-
-            dd($prompt);
     }
 }

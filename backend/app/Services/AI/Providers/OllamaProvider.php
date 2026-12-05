@@ -122,8 +122,6 @@ class OllamaProvider implements AIProvider
             TicketKnowledgePrompt::make($ticket)
         );
 
-        dd($response['response']);
-
         $result = $this->extractJson(
             $response['response']
         );
