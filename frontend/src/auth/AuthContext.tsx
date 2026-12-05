@@ -14,7 +14,16 @@ interface AuthValue {
     user: User | null;
     loading: boolean;
     login: (email: string, password: string) => Promise<void>;
+    register: (data: RegisterData) => Promise<void>;
+    updateUser: (user: User) => void;
     logout: () => Promise<void>;
+}
+
+export interface RegisterData {
+    name: string;
+    email: string;
+    password: string;
+    password_confirmation: string;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -55,6 +64,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(response.data.user);
     }, []);
 
+    const register = useCallback(async (data: RegisterData) => {
+        const response = await api.post<{ token: string; user: User }>(
+            "/register",
+            data,
+        );
+
+        localStorage.setItem(TOKEN_KEY, response.data.token);
+        setUser(response.data.user);
+    }, []);
+
     const logout = useCallback(async () => {
         try {
             await api.post("/logout");
@@ -67,8 +86,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, []);
 
     const value = useMemo(
-        () => ({ user, loading, login, logout }),
-        [user, loading, login, logout],
+        () => ({ user, loading, login, register, updateUser: setUser, logout }),
+        [user, loading, login, register, logout],
     );
 
     return (

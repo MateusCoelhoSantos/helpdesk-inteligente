@@ -7,6 +7,7 @@ import {
     LogOut,
     Menu,
     PlusCircle,
+    Settings,
     Ticket,
     X,
 } from "lucide-react";
@@ -59,6 +60,7 @@ export default function AppShell() {
         { to: "/chamados/novo", label: "Novo chamado", icon: PlusCircle, end: true },
         { to: "/conhecimento", label: "Base de conhecimento", icon: BookOpenText, end: false },
         { to: "/notificacoes", label: "Notificações", icon: BellRing, end: false, badge: unread },
+        { to: "/conta", label: "Minha conta", icon: Settings, end: false },
     ];
 
     const sidebar = (

@@ -65,3 +65,27 @@ export function apiErrorMessage(error: unknown, fallback: string): string {
 
     return firstValidation ?? response.data?.message ?? fallback;
 }
+
+/** Erros de validação do Laravel (422) como { campo: "mensagem" }. */
+export function fieldErrors(error: unknown): Record<string, string> {
+    const errors = (
+        error as { response?: { data?: { errors?: Record<string, string[]> } } }
+    )?.response?.data?.errors;
+
+    if (!errors) return {};
+
+    return Object.fromEntries(
+        Object.entries(errors).map(([key, messages]) => [key, messages[0]]),
+    );
+}
+
+/** 90 -> "1 h 30 min"; 1500 -> "1 d 1 h". */
+export function formatDuration(totalMinutes: number): string {
+    const days = Math.floor(totalMinutes / 1440);
+    const hours = Math.floor((totalMinutes % 1440) / 60);
+    const minutes = totalMinutes % 60;
+
+    if (days > 0) return hours ? `${days} d ${hours} h` : `${days} d`;
+    if (hours > 0) return minutes ? `${hours} h ${minutes} min` : `${hours} h`;
+    return `${minutes} min`;
+}

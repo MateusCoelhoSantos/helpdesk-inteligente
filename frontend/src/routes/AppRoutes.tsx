@@ -2,6 +2,10 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import RequireAuth from "../auth/RequireAuth";
 import AppShell from "../components/layout/AppShell";
 import LoginPage from "../pages/LoginPage";
+import RegisterPage from "../pages/RegisterPage";
+import ForgotPasswordPage from "../pages/ForgotPasswordPage";
+import ResetPasswordPage from "../pages/ResetPasswordPage";
+import ProfilePage from "../pages/ProfilePage";
 import DashboardPage from "../pages/DashboardPage";
 import TicketsPage from "../pages/TicketsPage";
 import NewTicketPage from "../pages/NewTicketPage";
@@ -15,6 +19,9 @@ export default function AppRoutes() {
         <BrowserRouter>
             <Routes>
                 <Route path="/login" element={<LoginPage />} />
+                <Route path="/cadastro" element={<RegisterPage />} />
+                <Route path="/esqueci-a-senha" element={<ForgotPasswordPage />} />
+                <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
 
                 <Route element={<RequireAuth />}>
                     <Route element={<AppShell />}>
@@ -24,6 +31,7 @@ export default function AppRoutes() {
                         <Route path="chamados/:id" element={<TicketDetailsPage />} />
                         <Route path="conhecimento" element={<KnowledgePage />} />
                         <Route path="notificacoes" element={<NotificationsPage />} />
+                        <Route path="conta" element={<ProfilePage />} />
                         <Route path="*" element={<NotFoundPage />} />
                     </Route>
                 </Route>

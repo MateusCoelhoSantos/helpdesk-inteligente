@@ -30,6 +30,13 @@
   --info: oklch(0.45 0.12 250);
   --info-tint: oklch(0.95 0.03 250);
   --neutral-tint: oklch(0.945 0.008 250);
+
+  /* Gráficos: paleta categórica validada (azul e laranja) e tons de apoio. */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --seq: #257de0;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -59,6 +66,12 @@
     --info: oklch(0.8 0.1 250);
     --info-tint: oklch(0.3 0.05 250);
     --neutral-tint: oklch(0.29 0.02 250);
+
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --seq: #338ced;
+    --grid: #303a45;
+    --axis: #475463;
   }
 }
 
