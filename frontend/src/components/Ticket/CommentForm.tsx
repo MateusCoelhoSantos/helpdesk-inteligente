@@ -1,67 +1,50 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import { Send } from "lucide-react";
+import { Button } from "../ui/Button";
+import { Textarea } from "../ui/Field";
 
 interface Props {
-    onSubmit: (
-        message: string
-    ) => Promise<void>;
+    value: string;
+    onChange: (value: string) => void;
+    onSubmit: (message: string) => Promise<void>;
 }
 
-export default function CommentForm(
-    { onSubmit }: Props
-) {
+export default function CommentForm({ value, onChange, onSubmit }: Props) {
+    const [sending, setSending] = useState(false);
 
-    const [message, setMessage] =
-        useState("");
+    async function handleSubmit(event: FormEvent) {
+        event.preventDefault();
+        if (!value.trim()) return;
 
-    async function handleSubmit(
-        e: React.FormEvent
-    ) {
-
-        e.preventDefault();
-
-        if (!message.trim()) {
-            return;
+        setSending(true);
+        try {
+            await onSubmit(value.trim());
+        } finally {
+            setSending(false);
         }
-
-        await onSubmit(message);
-
-        setMessage("");
     }
 
     return (
-
-        <form
-            onSubmit={handleSubmit}
-            style={{
-                marginTop: "20px"
-            }}
-        >
-
-            <h2>
-                Novo Comentário
-            </h2>
-
-            <textarea
-                rows={4}
-                value={message}
-                onChange={(e) =>
-                    setMessage(
-                        e.target.value
-                    )
-                }
-                style={{
-                    width: "100%"
-                }}
+        <form onSubmit={handleSubmit} className="space-y-3">
+            <Textarea
+                id="comment-draft"
+                aria-label="Novo comentário"
+                placeholder="Escreva uma resposta ou observação"
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
+                disabled={sending}
             />
-
-            <button
-                type="submit"
-            >
-                Adicionar comentário
-            </button>
-
+            <div className="flex justify-end">
+                <Button
+                    type="submit"
+                    variant="primary"
+                    loading={sending}
+                    disabled={!value.trim()}
+                    icon={<Send className="size-4" />}
+                >
+                    Comentar
+                </Button>
+            </div>
         </form>
-
     );
-
 }

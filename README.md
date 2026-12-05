@@ -22,12 +22,11 @@ O HelpDesk Inteligente é uma plataforma de Service Desk desenvolvida com Larave
 - Processamento assíncrono com Jobs e Queue
 
 ### Frontend
-- React
-- TypeScript
+- React 19 e TypeScript
 - Vite
-- Axios
-- React Router DOM
-- Tailwind CSS (em implantação)
+- React Router e Axios
+- Tailwind CSS 4
+- Detalhes e telas em [`frontend/README.md`](frontend/README.md)
 
 ## Principais Funcionalidades
 
@@ -237,16 +236,14 @@ npm run dev
 - OpenAPI
 - Testes automatizados
 
+- Frontend React: painel, chamados, detalhe com assistente de IA, base de conhecimento e notificações
+
 ### Em Desenvolvimento
-- Frontend React
 - Dashboard avançado de IA
-- Interface da base de conhecimento
-- Integração completa React + Laravel
 
 ## Roadmap
 
 ### Próximas Entregas
-- Interface React completa
 - Dashboard de IA
 - Closure Report assíncrono
 - Métricas avançadas

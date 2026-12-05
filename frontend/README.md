@@ -1,75 +1,41 @@
-# React + TypeScript + Vite
+# Frontend do HelpDesk Inteligente
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interface em React que consome a API Laravel do projeto.
 
-Currently, two official plugins are available:
+## Telas
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Painel:** fila de atendimento por status, chamados críticos e os mais recentes.
+- **Chamados:** busca, filtros (status, prioridade, categoria), ordenação e paginação, com os filtros salvos na URL.
+- **Novo chamado:** a IA define categoria e prioridade ao abrir.
+- **Detalhe do chamado:** classificação editável, comentários, anexos, histórico e o assistente de IA (resumo, resposta sugerida, relatório de encerramento e artigo de conhecimento).
+- **Base de conhecimento:** lista e busca de artigos gerados.
+- **Notificações:** lista com marcação individual e em lote; o contador de não lidas aparece no menu.
 
-## React Compiler
+Tema claro e escuro conforme o sistema, e layout responsivo com menu lateral recolhível no celular.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tecnologias
 
-## Expanding the ESLint configuration
+React 19, TypeScript, Vite, React Router, Axios, Tailwind CSS 4, Lucide e a fonte Hanken Grotesk (via Fontsource).
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Como rodar
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+cp .env.example .env   # ajuste VITE_API_URL se a API não estiver em http://127.0.0.1:8000
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+A API precisa estar no ar. Resumo e artigo de conhecimento são gerados na fila do Laravel, então mantenha um worker rodando (`php artisan queue:work`).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Estrutura
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```text
+src/
+  api/          cliente Axios (token Bearer, tratamento de 401)
+  auth/         contexto de sessão e rotas protegidas
+  components/   ui/ (botões, campos, badges), layout/, Ticket/, AI/
+  hooks/        useApi (GET com estado) e useAiJob (consulta jobs da fila)
+  lib/          formatação de datas e rótulos
+  pages/        uma por tela
+  types/        tipos das respostas da API
 ```

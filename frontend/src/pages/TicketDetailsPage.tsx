@@ -1,261 +1,192 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, Trash2 } from "lucide-react";
 import api from "../api/axios";
-import TicketInfoCard from "../components/Ticket/TicketInfoCard";
+import { useAuth } from "../auth/AuthContext";
+import { apiErrorMessage } from "../lib/format";
+import { useApi } from "../hooks/useApi";
 import type { Ticket } from "../types/Ticket";
-import CommentsCard from "../components/Ticket/CommentsCard";
 import type { Comment } from "../types/Comment";
-import type { History } from "../types/History";
-import HistoryTimeline from "../components/Ticket/HistoryTimeline";
 import type { Attachment } from "../types/Attachment";
-import AttachmentsCard from "../components/Ticket/AttachmentsCard";
-import CommentForm from "../components/Ticket/CommentForm";
+import type { History } from "../types/History";
 import type { AIGeneration } from "../types/AIGeneration";
-import AIGenerationsCard from "../components/AI/AIGenerationsCard";
+import TicketInfoCard from "../components/Ticket/TicketInfoCard";
+import TicketControls from "../components/Ticket/TicketControls";
+import CommentsCard from "../components/Ticket/CommentsCard";
+import AttachmentsCard from "../components/Ticket/AttachmentsCard";
+import HistoryTimeline from "../components/Ticket/HistoryTimeline";
+import AIAssistant from "../components/AI/AIAssistant";
+import { Button } from "../components/ui/Button";
+import { ErrorState } from "../components/ui/ErrorState";
+import { Skeleton } from "../components/ui/Skeleton";
+import { useToast } from "../components/ui/Toast";
 
 export default function TicketDetailsPage() {
+    const { id = "" } = useParams();
+    const navigate = useNavigate();
+    const { user } = useAuth();
+    const toast = useToast();
 
-    const { id } = useParams();
+    const ticket = useApi<{ data: Ticket }>(`/tickets/${id}`);
+    const comments = useApi<{ data: Comment[] }>(`/tickets/${id}/comments`);
+    const attachments = useApi<{ data: Attachment[] }>(`/tickets/${id}/attachments`);
+    const history = useApi<{ data: History[] }>(`/tickets/${id}/history`);
+    const generations = useApi<{ data: AIGeneration[] }>(`/tickets/${id}/ai-generations`);
 
-    const [ticket, setTicket] =
-        useState<Ticket | null>(null);
-
-    const [attachments, setAttachments] =
-        useState<Attachment[]>([]);
-
-    const [comments, setComments] =
-        useState<Comment[]>([]);
-
-    const [generations, setGenerations] =
-        useState<AIGeneration[]>([]);
-
-    const [histories, setHistories] =
-        useState<History[]>([]);
-
-    async function handleCreateComment(
-        message: string
-    ) {
-
-        try {
-
-            await api.post(
-                `/tickets/${id}/comments`,
-                {
-                    message
-                }
-            );
-
-            const response =
-                await api.get(
-                    `/tickets/${id}/comments`
-                );
-
-            setComments(
-                response.data.data
-            );
-
-            await loadHistories();
-
-        } catch (error) {
-
-            console.error(error);
-
-        }
-
-    }
-
-    async function loadHistories() {
-
-        try {
-
-            const response = await api.get(
-                `/tickets/${id}/history`
-            );
-
-            setHistories(
-                response.data.data
-            );
-
-        } catch (error) {
-
-            console.error(error);
-
-        }
-
-    }
-
-    async function handleGenerateKnowledgeArticle() {
-
-        try {
-
-            const response = await api.post(
-                `/tickets/${id}/knowledge-articles`,
-                {
-                    query: "Gerar artigo de conhecimento"
-                }
-            );
-
-            alert(response.data.message);
-
-            setTimeout(() => {
-                window.location.reload();
-            }, 3000);
-
-        } catch (error) {
-
-            console.error(error);
-
-        }
-
-    }
+    const [current, setCurrent] = useState<Ticket | null>(null);
+    const [saving, setSaving] = useState(false);
+    const [draft, setDraft] = useState("");
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        if (ticket.data) setCurrent(ticket.data.data);
+    }, [ticket.data]);
 
-        api.get(`/tickets/${id}`)
-            .then((response) => {
-
-                setTicket(
-                    response.data.data
-                );
-
-            })
-            .catch(console.error);
-
-        api.get(
-            `/tickets/${id}/attachments`
-        )
-        .then((response) => {
-
-            setAttachments(
-                response.data.data
-            );
-
-        })
-        .catch(console.error);
-        
-        api.get(`/tickets/${id}/comments`)
-            .then((response) => {
-
-                setComments(
-                    response.data.data
-                );
-
-            })
-            .catch(console.error);
-
-        loadHistories();
-
-
-        async function loadGenerations() {
-
-            try {
-
-                const response = await api.get(
-                    `/tickets/${id}/ai-generations`
-                );
-
-                setGenerations(
-                    response.data.data
-                );
-
-            } catch (error) {
-
-                console.error(error);
-
-            }
-
-        }
-
-        loadGenerations();
-
-    }, [id]);
-
-    if (!ticket) {
-
-    return (
-        <h1>
-            Carregando...
-        </h1>
+    const reloadGenerations = useCallback(
+        () => generations.reload(true),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [generations.reload],
     );
 
-}
+    async function handleChange(changes: Partial<Ticket>) {
+        if (!current) return;
+        const previous = current;
+        setCurrent({ ...current, ...changes });
+        setSaving(true);
 
-const latestSummary =
-    generations
-        .filter(
-            generation =>
-                generation.type === "summary"
-                && generation.status === "completed"
-        )
-        .sort(
-            (a, b) =>
-                new Date(
-                    b.created_at
-                ).getTime()
-                -
-                new Date(
-                    a.created_at
-                ).getTime()
-        )[0];
+        try {
+            const response = await api.put<{ ticket: Ticket; message: string }>(
+                `/tickets/${id}`,
+                changes,
+            );
+            setCurrent(response.data.ticket);
+            toast.success("Chamado atualizado.");
+            void history.reload(true);
+        } catch (error) {
+            setCurrent(previous);
+            toast.error(
+                apiErrorMessage(error, "Não foi possível atualizar o chamado."),
+            );
+        } finally {
+            setSaving(false);
+        }
+    }
 
-const latestKnowledgeArticle =
-    generations
-        .filter(
-            generation =>
-                generation.type ===
-                    "knowledge_article"
-                &&
-                generation.status ===
-                    "completed"
-        )
-        .sort(
-            (a, b) =>
-                new Date(
-                    b.created_at
-                ).getTime()
-                -
-                new Date(
-                    a.created_at
-                ).getTime()
-        )[0];
+    async function handleComment(message: string) {
+        try {
+            await api.post(`/tickets/${id}/comments`, { message });
+            setDraft("");
+            await Promise.all([comments.reload(true), history.reload(true)]);
+        } catch (error) {
+            toast.error(
+                apiErrorMessage(error, "Não foi possível enviar o comentário."),
+            );
+        }
+    }
 
-return (
+    async function handleUpload(file: File) {
+        const form = new FormData();
+        form.append("file", file);
 
-    <div>
+        try {
+            await api.post(`/tickets/${id}/attachments`, form);
+            toast.success("Arquivo anexado.");
+            await attachments.reload(true);
+        } catch (error) {
+            toast.error(
+                apiErrorMessage(error, "Não foi possível anexar o arquivo."),
+            );
+        }
+    }
 
-        <TicketInfoCard
-            ticket={ticket}
-        />
+    async function handleDelete() {
+        if (!window.confirm("Excluir este chamado? Isso não pode ser desfeito."))
+            return;
 
-        <AttachmentsCard
-            attachments={attachments}
-        />
+        try {
+            await api.delete(`/tickets/${id}`);
+            toast.success("Chamado excluído.");
+            navigate("/chamados");
+        } catch (error) {
+            toast.error(
+                apiErrorMessage(error, "Não foi possível excluir o chamado."),
+            );
+        }
+    }
 
-        <CommentsCard
-            comments={comments}
-        />
+    if (ticket.error) {
+        return (
+            <ErrorState message={ticket.error} onRetry={() => ticket.reload()} />
+        );
+    }
 
-        <CommentForm
-            onSubmit={
-                handleCreateComment
-            }
-        />
+    if (!current) {
+        return (
+            <div className="space-y-4">
+                <Skeleton className="h-8 w-40" />
+                <Skeleton className="h-48" />
+                <Skeleton className="h-72" />
+            </div>
+        );
+    }
 
-        <AIGenerationsCard
-            summary={latestSummary}
-            knowledgeArticle={
-                latestKnowledgeArticle
-            }
-            onGenerateKnowledgeArticle={
-                handleGenerateKnowledgeArticle
-            }
-        />
-        
-        <HistoryTimeline
-            histories={histories}
-        />
+    return (
+        <div className="rise">
+            <div className="mb-4 flex items-center justify-between">
+                <Link
+                    to="/chamados"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink"
+                >
+                    <ArrowLeft className="size-4" />
+                    Chamados
+                </Link>
+                {user?.role === "admin" && (
+                    <Button
+                        size="sm"
+                        variant="danger"
+                        onClick={handleDelete}
+                        icon={<Trash2 className="size-4" />}
+                    >
+                        Excluir
+                    </Button>
+                )}
+            </div>
 
-    </div>
+            <div className="grid items-start gap-4 lg:grid-cols-[1fr_20rem]">
+                <div className="min-w-0 space-y-4">
+                    <TicketInfoCard ticket={current} />
+                    <AIAssistant
+                        ticketId={id}
+                        generations={generations.data?.data ?? []}
+                        reloadGenerations={reloadGenerations}
+                        onUseReply={(reply) => {
+                            setDraft(reply);
+                            document
+                                .getElementById("comment-draft")
+                                ?.focus({ preventScroll: false });
+                        }}
+                    />
+                    <CommentsCard
+                        comments={comments.data?.data ?? []}
+                        draft={draft}
+                        onDraftChange={setDraft}
+                        onSubmit={handleComment}
+                    />
+                </div>
 
-);
+                <div className="space-y-4">
+                    <TicketControls
+                        ticket={current}
+                        saving={saving}
+                        onChange={handleChange}
+                    />
+                    <AttachmentsCard
+                        attachments={attachments.data?.data ?? []}
+                        onUpload={handleUpload}
+                    />
+                    <HistoryTimeline histories={history.data?.data ?? []} />
+                </div>
+            </div>
+        </div>
+    );
 }

@@ -1,10 +1,7 @@
 export interface AIGeneration {
     id: number;
-
-    type: string;
-
-    status: string;
-
+    type: "summary" | "knowledge_article" | "closure_report" | string;
+    status: "processing" | "completed" | "failed" | string;
     result: {
         title?: string;
         problem?: string;
@@ -13,8 +10,6 @@ export interface AIGeneration {
         prevention?: string;
         summary?: string;
     } | null;
-
     error: string | null;
-
     created_at: string;
 }

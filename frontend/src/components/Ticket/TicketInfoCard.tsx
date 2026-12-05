@@ -1,81 +1,42 @@
+import { Sparkles } from "lucide-react";
 import type { Ticket } from "../../types/Ticket";
+import { formatFullDateTime } from "../../lib/format";
+import { PriorityBadge, StatusBadge, Badge } from "../ui/Badge";
+import { Card } from "../ui/Card";
 
-interface TicketInfoCardProps {
-    ticket: Ticket;
-}
-
-export default function TicketInfoCard(
-    { ticket }: TicketInfoCardProps
-) {
-
+export default function TicketInfoCard({ ticket }: { ticket: Ticket }) {
     return (
+        <Card>
+            <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm text-muted">#{ticket.id}</span>
+                <StatusBadge status={ticket.status} label={ticket.status_label} />
+                <PriorityBadge
+                    priority={ticket.priority}
+                    label={ticket.priority_label}
+                />
+                <Badge>{ticket.category_label}</Badge>
+                {ticket.ai_confidence !== null && (
+                    <Badge
+                        tone="brand"
+                        icon={<Sparkles className="size-3.5" />}
+                    >
+                        IA {Math.round(ticket.ai_confidence * 100)}% de confiança
+                    </Badge>
+                )}
+            </div>
 
-        <div
-            style={{
-                border: "1px solid #444",
-                padding: "20px",
-                borderRadius: "8px",
-                marginBottom: "20px"
-            }}
-        >
-
-            <h1>
+            <h1 className="mt-3 text-2xl font-bold tracking-tight">
                 {ticket.title}
             </h1>
-
-            <hr />
-
-            <p>
-                <strong>
-                    Descrição:
-                </strong>
+            <p className="mt-1 text-sm text-muted">
+                Aberto em {formatFullDateTime(ticket.created_at)}
+                {ticket.resolved_at &&
+                    ` · resolvido em ${ticket.resolution_time ?? formatFullDateTime(ticket.resolved_at)}`}
             </p>
 
-            <p>
+            <p className="mt-5 max-w-prose whitespace-pre-wrap">
                 {ticket.description}
             </p>
-
-            <p>
-                <strong>
-                    Categoria:
-                </strong>{" "}
-                {ticket.category_label}
-            </p>
-
-            <p>
-                <strong>
-                    Prioridade:
-                </strong>{" "}
-                {ticket.priority_label}
-            </p>
-
-            <p>
-                <strong>
-                    Status:
-                </strong>{" "}
-                {ticket.status_label}
-            </p>
-
-            <p>
-                <strong>
-                    Criado em:
-                </strong>{" "}
-                {new Date(
-                    ticket.created_at
-                ).toLocaleString()}
-            </p>
-
-            <p>
-                <strong>
-                    Atualizado em:
-                </strong>{" "}
-                {new Date(
-                    ticket.updated_at
-                ).toLocaleString()}
-            </p>
-
-        </div>
-
+        </Card>
     );
-
 }

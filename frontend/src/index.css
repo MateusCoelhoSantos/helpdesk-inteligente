@@ -1,111 +1,152 @@
+@import "tailwindcss";
+@import "@fontsource-variable/hanken-grotesk";
+
+/* Tokens: claro por padrão, escuro conforme o sistema. A barra lateral é azul-petróleo nos dois temas. */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --bg: oklch(0.975 0.006 240);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.96 0.008 245);
+  --ink: oklch(0.23 0.035 255);
+  --muted: oklch(0.47 0.025 255);
+  --line: oklch(0.905 0.01 250);
+  --line-strong: oklch(0.82 0.015 250);
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  --brand: oklch(0.47 0.1 215);
+  --brand-hover: oklch(0.41 0.095 215);
+  --brand-tint: oklch(0.945 0.03 205);
+  --brand-ink: oklch(0.38 0.085 215);
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --shell: oklch(0.235 0.045 245);
+  --shell-2: oklch(0.29 0.05 245);
+  --shell-ink: oklch(0.93 0.01 240);
+  --shell-muted: oklch(0.72 0.025 240);
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  --ok: oklch(0.45 0.1 155);
+  --ok-tint: oklch(0.945 0.045 155);
+  --warn: oklch(0.45 0.1 70);
+  --warn-tint: oklch(0.955 0.06 85);
+  --danger: oklch(0.49 0.17 25);
+  --danger-tint: oklch(0.95 0.035 20);
+  --info: oklch(0.45 0.12 250);
+  --info-tint: oklch(0.95 0.03 250);
+  --neutral-tint: oklch(0.945 0.008 250);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+    --bg: oklch(0.19 0.02 250);
+    --surface: oklch(0.235 0.025 250);
+    --surface-2: oklch(0.27 0.028 250);
+    --ink: oklch(0.94 0.008 250);
+    --muted: oklch(0.72 0.02 250);
+    --line: oklch(0.32 0.025 250);
+    --line-strong: oklch(0.42 0.03 250);
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+    --brand: oklch(0.72 0.11 205);
+    --brand-hover: oklch(0.78 0.11 205);
+    --brand-tint: oklch(0.3 0.045 215);
+    --brand-ink: oklch(0.85 0.08 205);
+
+    --shell: oklch(0.15 0.025 250);
+    --shell-2: oklch(0.22 0.03 250);
+
+    --ok: oklch(0.8 0.12 155);
+    --ok-tint: oklch(0.3 0.05 155);
+    --warn: oklch(0.85 0.12 85);
+    --warn-tint: oklch(0.32 0.055 80);
+    --danger: oklch(0.8 0.12 25);
+    --danger-tint: oklch(0.32 0.07 22);
+    --info: oklch(0.8 0.1 250);
+    --info-tint: oklch(0.3 0.05 250);
+    --neutral-tint: oklch(0.29 0.02 250);
   }
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+@theme inline {
+  --font-sans: "Hanken Grotesk Variable", system-ui, "Segoe UI", sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-tint: var(--brand-tint);
+  --color-brand-ink: var(--brand-ink);
+  --color-shell: var(--shell);
+  --color-shell-2: var(--shell-2);
+  --color-shell-ink: var(--shell-ink);
+  --color-shell-muted: var(--shell-muted);
+  --color-ok: var(--ok);
+  --color-ok-tint: var(--ok-tint);
+  --color-warn: var(--warn);
+  --color-warn-tint: var(--warn-tint);
+  --color-danger: var(--danger);
+  --color-danger-tint: var(--danger-tint);
+  --color-info: var(--info);
+  --color-info-tint: var(--info-tint);
+  --color-neutral-tint: var(--neutral-tint);
+}
+
+html {
+  color-scheme: light dark;
 }
 
 body {
   margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: var(--brand);
+  color: oklch(0.99 0 0);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+input,
+select,
+textarea {
+  caret-color: var(--brand);
+}
+
+/* Barras de rolagem acompanham o tema */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
 }
 
 h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+h2,
+h3 {
+  text-wrap: balance;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
 }
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
+
+.rise {
+  animation: rise 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
   }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
 }
